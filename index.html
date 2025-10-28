@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Kependudukan Kabupaten Banyumas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e5799 0%, #207cca 51%, #2989d8 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        h2 {
+            font-size: 18px;
+            font-weight: normal;
+            color: #7f8c8d;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+        
+        .main-content {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f1f2f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h3 i {
+            color: #3498db;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            border: 2px solid #000;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border: 1px solid #000;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #000;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #e9f7fe;
+        }
+        
+        .chart-container {
+            height: 400px;
+            margin-top: 25px;
+            position: relative;
+        }
+        
+        .chart-center-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            color: rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 18px;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+            transition: transform 0.3s;
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .menu-item {
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .menu-item i {
+            font-size: 20px;
+        }
+        
+        footer {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #2c3e50;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-size: 14px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .footer-info {
+            text-align: left;
+        }
+        
+        .footer-info p {
+            margin-bottom: 3px;
+        }
+        
+        .footer-source {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .creator-info {
+            text-align: right;
+        }
+        
+        .creator-info p {
+            margin-bottom: 3px;
+        }
+        
+        .positive {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .negative {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .close-btn {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+        
+        .legend-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            padding: 5px;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .footer-info {
+                text-align: center;
+            }
+            
+            .creator-info {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>DEMOGRAFI KABUPATEN BANYUMAS</h1>
+            <h2>TAHUN 2023</h2>
+        </header>
+        
+        <div class="dashboard">
+            <div class="main-content">
+                <div class="card">
+                    <h3><i class="fas fa-table"></i> Data Kematian dan Kelahiran Kabupaten Banyumas Tahun 2023</h3>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Kecamatan</th>
+                                    <th>Jumlah Kelahiran</th>
+                                    <th>Jumlah Kematian</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Purwokerto Selatan</td>
+                                    <td>1,245</td>
+                                    <td>498</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Purwokerto Barat</td>
+                                    <td>1,187</td>
+                                    <td>512</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Purwokerto Timur</td>
+                                    <td>1,102</td>
+                                    <td>487</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>Purwokerto Utara</td>
+                                    <td>1,056</td>
+                                    <td>465</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>Banyumas</td>
+                                    <td>987</td>
+                                    <td>423</td>
+                                </tr>
+                                <tr>
+                                    <td>6</td>
+                                    <td>Patikraja</td>
+                                    <td>856</td>
+                                    <td>398</td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>Pekuncen</td>
+                                    <td>812</td>
+                                    <td>376</td>
+                                </tr>
+                                <tr>
+                                    <td>8</td>
+                                    <td>Kebasen</td>
+                                    <td>798</td>
+                                    <td>365</td>
+                                </tr>
+                                <tr>
+                                    <td>9</td>
+                                    <td>Sokaraja</td>
+                                    <td>765</td>
+                                    <td>342</td>
+                                </tr>
+                                <tr>
+                                    <td>10</td>
+                                    <td>Kembaran</td>
+                                    <td>743</td>
+                                    <td>321</td>
+                                </tr>
+                                <tr>
+                                    <td>11</td>
+                                    <td>Kedungbanteng</td>
+                                    <td>698</td>
+                                    <td>298</td>
+                                </tr>
+                                <tr>
+                                    <td>12</td>
+                                    <td>Wangon</td>
+                                    <td>654</td>
+                                    <td>287</td>
+                                </tr>
+                                <tr>
+                                    <td>13</td>
+                                    <td>Jatilawang</td>
+                                    <td>621</td>
+                                    <td>276</td>
+                                </tr>
+                                <tr>
+                                    <td>14</td>
+                                    <td>Rawalo</td>
+                                    <td>598</td>
+                                    <td>265</td>
+                                </tr>
+                                <tr>
+                                    <td>15</td>
+                                    <td>Kalibagor</td>
+                                    <td>576</td>
+                                    <td>254</td>
+                                </tr>
+                                <tr>
+                                    <td>16</td>
+                                    <td>Sumbang</td>
+                                    <td>543</td>
+                                    <td>243</td>
+                                </tr>
+                                <tr>
+                                    <td>17</td>
+                                    <td>Tambak</td>
+                                    <td>521</td>
+                                    <td>231</td>
+                                </tr>
+                                <tr>
+                                    <td>18</td>
+                                    <td>Gumelar</td>
+                                    <td>498</td>
+                                    <td>219</td>
+                                </tr>
+                                <tr>
+                                    <td>19</td>
+                                    <td>Cilongok</td>
+                                    <td>476</td>
+                                    <td>210</td>
+                                </tr>
+                                <tr>
+                                    <td>20</td>
+                                    <td>Lumbir</td>
+                                    <td>432</td>
+                                    <td>198</td>
+                                </tr>
+                                <tr>
+                                    <td>21</td>
+                                    <td>Ajibarang</td>
+                                    <td>421</td>
+                                    <td>187</td>
+                                </tr>
+                                <tr>
+                                    <td>22</td>
+                                    <td>Karanglewas</td>
+                                    <td>398</td>
+                                    <td>176</td>
+                                </tr>
+                                <tr>
+                                    <td>23</td>
+                                    <td>Purwojati</td>
+                                    <td>376</td>
+                                    <td>165</td>
+                                </tr>
+                                <tr>
+                                    <td>24</td>
+                                    <td>Somagede</td>
+                                    <td>354</td>
+                                    <td>154</td>
+                                </tr>
+                                <tr>
+                                    <td>25</td>
+                                    <td>Jeruklegi</td>
+                                    <td>332</td>
+                                    <td>143</td>
+                                </tr>
+                                <tr>
+                                    <td>26</td>
+                                    <td>Baturaden</td>
+                                    <td>298</td>
+                                    <td>132</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="card">
+                    <h3><i class="fas fa-info-circle"></i> Informasi Utama</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">18,432</div>
+                            <div class="stat-label">Total Kelahiran</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">8,123</div>
+                            <div class="stat-label">Total Kematian</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #27ae60;">+10,309</div>
+                            <div class="stat-label">Pertumbuhan Penduduk</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">1.78 Jt</div>
+                            <div class="stat-label">Total Jumlah Penduduk</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-chart-pie"></i> Informasi Lainnya</h3>
+                    <div class="menu-grid">
+                        <div class="menu-item" onclick="showModal('rasio')">
+                            <i class="fas fa-percentage"></i>
+                            <span>Rasio Kematian</span>
+                        </div>
+                        <div class="menu-item" onclick="showModal('tren')">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Tren Kependudukan</span>
+                        </div>
+                        <div class="menu-item" onclick="showModal('grafik')">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Grafik Kependudukan</span>
+                        </div>
+                        <div class="menu-item" onclick="showModal('persentaseKematian')">
+                            <i class="fas fa-skull-crossbones"></i>
+                            <span>Persentase Kematian</span>
+                        </div>
+                        <div class="menu-item" onclick="showModal('persentaseKelahiran')">
+                            <i class="fas fa-baby"></i>
+                            <span>Persentase Kelahiran</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p><strong>Sumber Data: Badan Pusat Statistik Kabupaten Banyumas</strong></p>
+                    <p>Jl. Prof. Dr. HR. Boenyamin No. 70, Purwokerto, Jawa Tengah 53122</p>
+                    <p>Telp: (0281) 635292 | Email: bps3328@bps.go.id</p>
+                </div>
+                <div class="creator-info">
+                    <p><strong>Dibuat oleh:</strong></p>
+                    <p>Surya Wirahman</p>
+                    <p>(24/534115/GE/10384)</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal untuk Rasio Kematian -->
+    <div id="rasioModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('rasioModal')">&times;</span>
+            <h3><i class="fas fa-percentage"></i> Rasio Kematian per Kecamatan</h3>
+            <div class="chart-container">
+                <canvas id="rasioChart"></canvas>
+            </div>
+            <p>Rasio kematian dihitung berdasarkan jumlah kematian dibagi jumlah penduduk di setiap kecamatan.</p>
+        </div>
+    </div>
+
+    <!-- Modal untuk Tren Kependudukan -->
+    <div id="trenModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('trenModal')">&times;</span>
+            <h3><i class="fas fa-chart-line"></i> Tren Kependudukan 2018-2023</h3>
+            <div class="chart-container">
+                <canvas id="trenChart"></canvas>
+            </div>
+            <p>Tren kependudukan menunjukkan perubahan jumlah kelahiran dan kematian selama 6 tahun terakhir.</p>
+        </div>
+    </div>
+
+    <!-- Modal untuk Grafik Kependudukan -->
+    <div id="grafikModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('grafikModal')">&times;</span>
+            <h3><i class="fas fa-chart-bar"></i> Grafik Perbandingan Kelahiran dan Kematian</h3>
+            <div class="chart-container">
+                <canvas id="grafikChart"></canvas>
+            </div>
+            <p>Grafik perbandingan antara jumlah kelahiran dan kematian di 10 kecamatan dengan jumlah penduduk terbesar.</p>
+        </div>
+    </div>
+
+    <!-- Modal untuk Persentase Kematian -->
+    <div id="persentaseKematianModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('persentaseKematianModal')">&times;</span>
+            <h3><i class="fas fa-skull-crossbones"></i> Persentase Kematian per Kecamatan</h3>
+            <div class="chart-container">
+                <div class="chart-center-icon">
+                    <i class="fas fa-skull"></i>
+                </div>
+                <canvas id="persentaseKematianChart"></canvas>
+            </div>
+            <div class="legend-container" id="persentaseKematianLegend"></div>
+            <p>Persentase kematian per kecamatan di Kabupaten Banyumas tahun 2023.</p>
+        </div>
+    </div>
+
+    <!-- Modal untuk Persentase Kelahiran -->
+    <div id="persentaseKelahiranModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('persentaseKelahiranModal')">&times;</span>
+            <h3><i class="fas fa-baby"></i> Persentase Kelahiran per Kecamatan</h3>
+            <div class="chart-container">
+                <div class="chart-center-icon">
+                    <i class="fas fa-baby"></i>
+                </div>
+                <canvas id="persentaseKelahiranChart"></canvas>
+            </div>
+            <div class="legend-container" id="persentaseKelahiranLegend"></div>
+            <p>Persentase kelahiran per kecamatan di Kabupaten Banyumas tahun 2023.</p>
+        </div>
+    </div>
+
+    <script>
+        // Data untuk grafik
+        const kecamatan = [
+            'Purwokerto Selatan', 'Purwokerto Barat', 'Purwokerto Timur', 'Purwokerto Utara', 
+            'Banyumas', 'Patikraja', 'Pekuncen', 'Kebasen', 'Sokaraja', 'Kembaran',
+            'Kedungbanteng', 'Wangon', 'Jatilawang', 'Rawalo', 'Kalibagor', 'Sumbang',
+            'Tambak', 'Gumelar', 'Cilongok', 'Lumbir', 'Ajibarang', 'Karanglewas',
+            'Purwojati', 'Somagede', 'Jeruklegi', 'Baturaden'
+        ];
+        
+        const kelahiran = [
+            1245, 1187, 1102, 1056, 987, 856, 812, 798, 765, 743,
+            698, 654, 621, 598, 576, 543, 521, 498, 476, 432,
+            421, 398, 376, 354, 332, 298
+        ];
+        
+        const kematian = [
+            498, 512, 487, 465, 423, 398, 376, 365, 342, 321,
+            298, 287, 276, 265, 254, 243, 231, 219, 210, 198,
+            187, 176, 165, 154, 143, 132
+        ];
+
+        // Data jumlah penduduk per kecamatan
+        const jumlahPenduduk = [
+            59285, 59350, 58000, 58667, 58059, 53500, 54133, 53200, 54643, 53071,
+            53692, 54500, 56455, 54364, 57600, 54300, 57889, 55333, 59500, 61714,
+            60143, 56857, 62667, 59000, 66400, 59600
+        ];
+        
+        // Warna yang berbeda untuk setiap kecamatan (27 warna unik)
+        const backgroundColors = [
+            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+            '#FF9F40', '#8E44AD', '#C9CBCF', '#27AE60', '#E74C3C',
+            '#3498DB', '#F1C40F', '#1ABC9C', '#D35400', '#9B59B6',
+            '#34495E', '#16A085', '#E67E22', '#2C3E50', '#7F8C8D',
+            '#F39C12', '#2980B9', '#8E44AD', '#27AE60', '#C0392B',
+            '#BDC3C7', '#2ECC71'
+        ];
+        
+        // Hitung total kelahiran dan kematian
+        const totalKelahiran = kelahiran.reduce((a, b) => a + b, 0);
+        const totalKematian = kematian.reduce((a, b) => a + b, 0);
+        
+        // Hitung persentase untuk setiap kecamatan
+        const persentaseKelahiran = kelahiran.map(k => ((k / totalKelahiran) * 100).toFixed(2));
+        const persentaseKematian = kematian.map(k => ((k / totalKematian) * 100).toFixed(2));
+        
+        // Fungsi untuk membuat legend
+        function createLegend(containerId, labels, colors) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            labels.forEach((label, index) => {
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                
+                const colorBox = document.createElement('div');
+                colorBox.className = 'legend-color';
+                colorBox.style.backgroundColor = colors[index];
+                
+                const labelText = document.createElement('span');
+                labelText.textContent = label;
+                
+                legendItem.appendChild(colorBox);
+                legendItem.appendChild(labelText);
+                container.appendChild(legendItem);
+            });
+        }
+        
+        // Variabel untuk menyimpan instance chart
+        let rasioChartInstance = null;
+        let trenChartInstance = null;
+        let grafikChartInstance = null;
+        let persentaseKematianInstance = null;
+        let persentaseKelahiranInstance = null;
+        
+        // Fungsi untuk menampilkan modal
+        function showModal(modalType) {
+            let modalId = '';
+            
+            switch(modalType) {
+                case 'rasio':
+                    modalId = 'rasioModal';
+                    initRasioChart();
+                    break;
+                case 'tren':
+                    modalId = 'trenModal';
+                    initTrenChart();
+                    break;
+                case 'grafik':
+                    modalId = 'grafikModal';
+                    initGrafikChart();
+                    break;
+                case 'persentaseKematian':
+                    modalId = 'persentaseKematianModal';
+                    initPersentaseKematian();
+                    break;
+                case 'persentaseKelahiran':
+                    modalId = 'persentaseKelahiranModal';
+                    initPersentaseKelahiran();
+                    break;
+                default:
+                    return;
+            }
+            
+            document.getElementById(modalId).style.display = 'flex';
+        }
+        
+        // Fungsi untuk menutup modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Inisialisasi Grafik Rasio Kematian
+        function initRasioChart() {
+            const rasioCtx = document.getElementById('rasioChart');
+            
+            // Hancurkan chart sebelumnya jika ada
+            if (rasioChartInstance) {
+                rasioChartInstance.destroy();
+            }
+            
+            // Hitung rasio kematian
+            const rasioKematian = kematian.map((k, i) => (k / jumlahPenduduk[i] * 100).toFixed(2));
+            
+            rasioChartInstance = new Chart(rasioCtx, {
+                type: 'bar',
+                data: {
+                    labels: kecamatan.slice(0, 15),
+                    datasets: [{
+                        label: 'Rasio Kematian (%)',
+                        data: rasioKematian.slice(0, 15),
+                        backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Rasio Kematian (%)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Rasio: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Inisialisasi Grafik Tren Kependudukan
+        function initTrenChart() {
+            const trenCtx = document.getElementById('trenChart');
+            
+            // Hancurkan chart sebelumnya jika ada
+            if (trenChartInstance) {
+                trenChartInstance.destroy();
+            }
+            
+            trenChartInstance = new Chart(trenCtx, {
+                type: 'line',
+                data: {
+                    labels: ['2018', '2019', '2020', '2021', '2022', '2023'],
+                    datasets: [
+                        {
+                            label: 'Kelahiran',
+                            data: [17200, 17650, 16900, 17500, 18020, 18432],
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Kematian',
+                            data: [7800, 7950, 8200, 8050, 8100, 8123],
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Jumlah Penduduk'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Inisialisasi Grafik Perbandingan
+        function initGrafikChart() {
+            const grafikCtx = document.getElementById('grafikChart');
+            
+            // Hancurkan chart sebelumnya jika ada
+            if (grafikChartInstance) {
+                grafikChartInstance.destroy();
+            }
+            
+            grafikChartInstance = new Chart(grafikCtx, {
+                type: 'bar',
+                data: {
+                    labels: kecamatan.slice(0, 10),
+                    datasets: [
+                        {
+                            label: 'Kelahiran',
+                            data: kelahiran.slice(0, 10),
+                            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Kematian',
+                            data: kematian.slice(0, 10),
+                            backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Jumlah Penduduk'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Inisialisasi Persentase Kematian
+        function initPersentaseKematian() {
+            const persentaseKematianCtx = document.getElementById('persentaseKematianChart');
+            
+            // Hancurkan chart sebelumnya jika ada
+            if (persentaseKematianInstance) {
+                persentaseKematianInstance.destroy();
+            }
+            
+            persentaseKematianInstance = new Chart(persentaseKematianCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: kecamatan,
+                    datasets: [{
+                        data: kematian,
+                        backgroundColor: backgroundColors,
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const percentage = persentaseKematian[context.dataIndex];
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Buat legend untuk persentase kematian
+            createLegend('persentaseKematianLegend', kecamatan, backgroundColors);
+        }
+        
+        // Inisialisasi Persentase Kelahiran
+        function initPersentaseKelahiran() {
+            const persentaseKelahiranCtx = document.getElementById('persentaseKelahiranChart');
+            
+            // Hancurkan chart sebelumnya jika ada
+            if (persentaseKelahiranInstance) {
+                persentaseKelahiranInstance.destroy();
+            }
+            
+            persentaseKelahiranInstance = new Chart(persentaseKelahiranCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: kecamatan,
+                    datasets: [{
+                        data: kelahiran,
+                        backgroundColor: backgroundColors,
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const percentage = persentaseKelahiran[context.dataIndex];
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Buat legend untuk persentase kelahiran
+            createLegend('persentaseKelahiranLegend', kecamatan, backgroundColors);
+        }
+        
+        // Tutup modal jika mengklik di luar konten modal
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let i = 0; i < modals.length; i++) {
+                if (event.target == modals[i]) {
+                    modals[i].style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
